@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🏆 Tournament — Турнир с призами</title>
+    <meta name="description" content="Участвуй в турнире, переведи взнос и получи шанс выиграть весь призовой фонд!">
+
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- ═══════════ SCREEN 1: HOME ═══════════ -->
+        <div id="screen-home" class="screen active">
+            <!-- Animated Background -->
+            <div class="bg-effects">
+                <div class="orb orb-1"></div>
+                <div class="orb orb-2"></div>
+                <div class="orb orb-3"></div>
+                <div class="grid-bg"></div>
+            </div>
+
+            <div class="container">
+                <!-- Header Badge -->
+                <div class="header-badge fade-in">
+                    <span class="badge-dot"></span>
+                    <span>LIVE • Турнир активен</span>
+                </div>
+
+                <!-- Logo & Title -->
+                <div class="hero fade-in delay-1">
+                    <div class="trophy-container">
+                        <div class="trophy-glow"></div>
+                        <div class="trophy-icon">🏆</div>
+                        <div class="trophy-ring"></div>
+                    </div>
+                    <h1 class="title" id="tournament-title">Главный Турнир</h1>
+                    <p class="subtitle">Испытай удачу — выиграй всё!</p>
+                </div>
+
+                <!-- Prize Pool Card -->
+                <div class="prize-card glass fade-in delay-2" id="prize-card">
+                    <div class="prize-label">ПРИЗОВОЙ ФОНД</div>
+                    <div class="prize-amount">
+                        <span class="currency-symbol">💰</span>
+                        <span id="prize-pool" class="counter">0</span>
+                        <span class="currency">сум</span>
+                    </div>
+                    <div class="prize-bar">
+                        <div class="prize-bar-fill" id="prize-bar-fill"></div>
+                    </div>
+                    <div class="prize-meta">
+                        <div class="meta-item">
+                            <span class="meta-icon">👥</span>
+                            <span id="participants-count">0</span>
+                            <span class="meta-label">участников</span>
+                        </div>
+                        <div class="meta-divider"></div>
+                        <div class="meta-item">
+                            <span class="meta-icon">🎫</span>
+                            <span id="base-amount">50 000</span>
+                            <span class="meta-label">взнос</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- How It Works -->
+                <div class="steps-card glass fade-in delay-3">
+                    <h3 class="steps-title">Как это работает?</h3>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-num">1</div>
+                            <div class="step-text">Нажми <b>«Участвовать»</b></div>
+                        </div>
+                        <div class="step-arrow">→</div>
+                        <div class="step">
+                            <div class="step-num">2</div>
+                            <div class="step-text">Переведи <b>взнос</b></div>
+                        </div>
+                        <div class="step-arrow">→</div>
+                        <div class="step">
+                            <div class="step-num">3</div>
+                            <div class="step-text">Получи <b>билет</b> 🎫</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="cta-wrapper fade-in delay-4">
+                    <button id="btn-join" class="btn-primary pulse-glow" onclick="joinTournament()">
+                        <span class="btn-icon">🎯</span>
+                        <span class="btn-text">Участвовать</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    <p class="cta-hint">70% взносов формируют призовой фонд</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ SCREEN 2: PAYMENT ═══════════ -->
+        <div id="screen-payment" class="screen">
+            <div class="bg-effects">
+                <div class="orb orb-1 orb-gold"></div>
+                <div class="orb orb-2 orb-gold"></div>
+            </div>
+
+            <div class="container">
+                <button class="btn-back" onclick="showScreen('home')">
+                    ← Назад
+                </button>
+
+                <div class="payment-header fade-in">
+                    <div class="payment-icon-ring">
+                        <span class="payment-icon">💳</span>
+                    </div>
+                    <h2>Переведите точную сумму</h2>
+                    <p class="payment-hint">Система автоматически проверит платёж</p>
+                </div>
+
+                <!-- Amount Display -->
+                <div class="amount-card glass fade-in delay-1">
+                    <div class="amount-label">СУММА К ОПЛАТЕ</div>
+                    <div class="amount-display">
+                        <span id="payment-amount" class="amount-value">50 012</span>
+                        <span class="amount-currency">сум</span>
+                    </div>
+                    <button class="btn-copy" onclick="copyAmount()" id="btn-copy-amount">
+                        <span class="copy-icon">📋</span>
+                        <span class="copy-text">Скопировать сумму</span>
+                    </button>
+                </div>
+
+                <!-- Card Info -->
+                <div class="card-info glass fade-in delay-2">
+                    <div class="card-row">
+                        <span class="card-label">Карта</span>
+                        <span class="card-value" id="card-number">8600 1234 5678 9012</span>
+                        <button class="btn-copy-small" onclick="copyCard()">📋</button>
+                    </div>
+                    <div class="card-divider"></div>
+                    <div class="card-row">
+                        <span class="card-label">Получатель</span>
+                        <span class="card-value" id="card-holder">JOHN DOE</span>
+                    </div>
+                </div>
+
+                <!-- Warning -->
+                <div class="warning-card fade-in delay-3">
+                    <span class="warning-icon">⚠️</span>
+                    <span class="warning-text">Переведите <b>ровно</b> указанную сумму. Уникальная сумма — это ваш идентификатор!</span>
+                </div>
+
+                <!-- Status -->
+                <div class="status-card glass fade-in delay-3" id="payment-status-card">
+                    <div class="status-waiting" id="status-waiting">
+                        <div class="pulse-ring"></div>
+                        <div class="status-spinner"></div>
+                        <p class="status-text">Ожидание перевода...</p>
+                        <p class="status-sub">Переведите деньги и подождите подтверждения</p>
+                    </div>
+                    <div class="status-checking hidden" id="status-checking">
+                        <div class="checking-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <p class="status-text">Проверяем платёж...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ SCREEN 3: SUCCESS ═══════════ -->
+        <div id="screen-success" class="screen">
+            <div class="bg-effects bg-success">
+                <div class="orb orb-1 orb-green"></div>
+                <div class="orb orb-2 orb-green"></div>
+            </div>
+
+            <div class="container">
+                <!-- Confetti Canvas -->
+                <canvas id="confetti-canvas"></canvas>
+
+                <div class="success-content">
+                    <div class="success-icon-container fade-in">
+                        <div class="success-ring"></div>
+                        <div class="success-check">✅</div>
+                    </div>
+
+                    <h2 class="success-title fade-in delay-1">Оплата прошла!</h2>
+                    <p class="success-sub fade-in delay-1">Ваш билет активирован</p>
+
+                    <div class="ticket-card glass fade-in delay-2">
+                        <div class="ticket-header">
+                            <span class="ticket-emoji">🎫</span>
+                            <span class="ticket-label">ВАШ БИЛЕТ</span>
+                        </div>
+                        <div class="ticket-number" id="ticket-number">T1-0001</div>
+                        <div class="ticket-divider"></div>
+                        <div class="ticket-info">
+                            <div class="ticket-row">
+                                <span>Турнир</span>
+                                <span id="success-tournament">Главный Турнир</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Призовой фонд</span>
+                                <span id="success-prize">0 сум</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Участников</span>
+                                <span id="success-participants">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="success-message glass fade-in delay-3">
+                        <p>🍀 Удачи в розыгрыше! Победитель будет определён случайным образом среди всех участников.</p>
+                    </div>
+
+                    <button class="btn-secondary fade-in delay-4" onclick="closeApp()">
+                        Закрыть
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ LOADING OVERLAY ═══════════ -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="loader">
+                <div class="loader-ring"></div>
+                <span>Загрузка...</span>
+            </div>
+        </div>
+
+        <!-- ═══════════ TOAST NOTIFICATION ═══════════ -->
+        <div id="toast" class="toast hidden">
+            <span id="toast-text"></span>
+        </div>
+    </div>
+
+    <script src="js/telegram.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
